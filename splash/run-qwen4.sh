@@ -81,13 +81,13 @@ splash serve \
   --model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL \
   --port "$PORT" \
   --host "$HOST" \
+  --allowed-host 0.0.0.0 \
   --no-webui \
   --max-context "$MAX_CONTEXT" \
   --max-memory "$MAX_MEMORY" \
-  --ple-memory 0.1G \
   --kv-format int8 \
   --served-model-name qwen4 \
-  --reasoning-effort "$REASONING_EFFORT" \
+  --default-reasoning-effort "$REASONING_EFFORT" \
   --thinking-token-budget 16384 \
   --activations auto \
   --persistent-cache \
