@@ -7,7 +7,8 @@ splash serve \
   --port 8000 --host 192.168.1.101 \
   --no-webui \
   --max-context 128k \
-  --ple-memory 0 \
+  --max-memory 20G \
+  --ple-memory 0.1G \
   --kv-format int8 \
   --served-model-name qwen4 \
   --reasoning-effort low \
