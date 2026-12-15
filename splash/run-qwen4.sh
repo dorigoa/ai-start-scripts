@@ -86,7 +86,7 @@ splash serve \
   --max-context "$MAX_CONTEXT" \
   --max-memory "$MAX_MEMORY" \
   --kv-format int8 \
-  --served-model-name qwen4 \
+  --served-model-name "default" \
   --default-reasoning-effort "$REASONING_EFFORT" \
   --thinking-token-budget 16384 \
   --activations auto \
