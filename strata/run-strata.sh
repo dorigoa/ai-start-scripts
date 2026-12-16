@@ -165,7 +165,7 @@ ARGS+=(
     --draft-vocab en
     --drafting "$DRAFTING"
     --backend intel
-    --save-preset ${FAMILY}-${MODEL}-${CTX}
+    --save-preset ${MODEL}-${CTX}
 )
 ARGS+=("${EXTRA[@]+"${EXTRA[@]}"}")
 [[ "$PLAN" -eq 1 ]] && ARGS+=(--plan)
