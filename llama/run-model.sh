@@ -53,7 +53,7 @@ usage() {
     echo "  -no-mtp              Disable multi token prediction (default: enabled)"
     echo "  -ctx <context>       Context size in tokens (integer, default = ${context})"
     echo "  -batch <batch>       Size of batch higher is better for large prompt processing (default = ${batch})"
-    echo "  -temp <float>        Temperature (default = ${temp})"
+    #echo "  -temp <float>        Temperature (default = ${temp})"
     echo "  -log <file>          Log file for stdout+stderr"
     echo "                       (default: ./llama-server-<timestamp>.log)"
     echo "  -llama-server <path> path to llama-server engine (default: ${llama})"
@@ -81,10 +81,10 @@ while [[ $# -gt 0 ]]; do
             port="$2"
             shift 2
             ;;
-        -temp)
-            temp="$2"
-            shift 2
-            ;;
+        # -temp)
+        #     temp="$2"
+        #     shift 2
+        #     ;;
         -quant-model)
             quant="yes"
             shift 1
@@ -230,7 +230,12 @@ set +eu
 source /opt/intel/oneapi/setvars.sh --force
 set -eu
 
-#ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2 $llama \
+#
+# We hard coded sampling parameter temp/min-p/top-p/top-k to the value
+# reccomended by Alibaba for thinking enabled
+# For gemma there is only thinking on/off (without) effort level.
+# 
+
 GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2 \
    $llama \
    --alias $family \
@@ -245,7 +250,7 @@ GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2D
    -np 1 \
    --jinja \
    --reasoning on \
-   --temp ${temp} --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 \
+   --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 \
    -sm ${split} \
    --metrics \
    -lv 4 \
