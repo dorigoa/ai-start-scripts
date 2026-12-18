@@ -32,6 +32,9 @@ PORT="8000"
 HOST="$(resolve_default_host)"
 REASONING_EFFORT="low"
 
+INSTALLED_MEMORY=$(system_profiler -detailLevel mini -json SPHardwareDataType|jq -r '.SPHardwareDataType[0].physical_memory | split(" ")[0]')
+MAX_MEMORY=$(( INSTALLED_MEMORY * 3 / 4 ))
+
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
   case $1 in
@@ -59,7 +62,7 @@ while [[ $# -gt 0 ]]; do
       echo "Unknown option: $1"
       echo "Usage: $0 [--context SIZE] [--memory SIZE] [--port PORT] [--host HOST] [--reasoning-effort LEVEL]"
       echo "  --context SIZE           Context size (default: 128k)"
-      echo "  --memory SIZE            Maximum memory to use (default: 20G)"
+      echo "  --memory SIZE            Maximum memory to use (default: auto)"
       echo "  --port PORT              Port number (default: 8000)"
       echo "  --host HOST              Hostname/IP address (default: auto-detected primary IP)"
       echo "  --reasoning-effort LEVEL Reasoning effort: off, low, high, xhigh (default: low)"
