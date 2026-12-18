@@ -35,7 +35,7 @@ REASONING_EFFORT="low"
 #INSTALLED_MEMORY=$(system_profiler -detailLevel mini -json SPHardwareDataType|jq -r '.SPHardwareDataType[0].physical_memory | split(" ")[0]')
 #MAX_MEMORY=$(( INSTALLED_MEMORY * 3 / 4 ))
 
-MAX_MEMORY=$(system_profiler -detailLevel mini -json SPHardwareDataType | jq -r '.SPHardwareDataType[0].physical_memory | split(" ")[0] | tonumber | [ (. * 0.75 | floor), (. - 10) ] | min | if . < 0 then 0 else . end')
+MAX_MEMORY=$(system_profiler -detailLevel mini -json SPHardwareDataType | jq -r '.SPHardwareDataType[0].physical_memory | split(" ")[0] | tonumber | [ (. * 0.70 | floor), (. - 10) ] | min | if . < 0 then 0 else . end')
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
