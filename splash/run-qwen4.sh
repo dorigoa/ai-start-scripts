@@ -32,8 +32,10 @@ PORT="8000"
 HOST="$(resolve_default_host)"
 REASONING_EFFORT="low"
 
-INSTALLED_MEMORY=$(system_profiler -detailLevel mini -json SPHardwareDataType|jq -r '.SPHardwareDataType[0].physical_memory | split(" ")[0]')
-MAX_MEMORY=$(( INSTALLED_MEMORY * 3 / 4 ))
+#INSTALLED_MEMORY=$(system_profiler -detailLevel mini -json SPHardwareDataType|jq -r '.SPHardwareDataType[0].physical_memory | split(" ")[0]')
+#MAX_MEMORY=$(( INSTALLED_MEMORY * 3 / 4 ))
+
+MAX_MEMORY=$(system_profiler -detailLevel mini -json SPHardwareDataType | jq -r '.SPHardwareDataType[0].physical_memory | split(" ")[0] | tonumber | [ (. * 0.75 | floor), (. - 10) ] | min | if . < 0 then 0 else . end')
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -62,7 +64,7 @@ while [[ $# -gt 0 ]]; do
       echo "Unknown option: $1"
       echo "Usage: $0 [--context SIZE] [--memory SIZE] [--port PORT] [--host HOST] [--reasoning-effort LEVEL]"
       echo "  --context SIZE           Context size (default: 128k)"
-      echo "  --memory SIZE            Maximum memory to use (default: auto)"
+      echo "  --memory SIZE            Maximum memory to use in GB units (default: auto)"
       echo "  --port PORT              Port number (default: 8000)"
       echo "  --host HOST              Hostname/IP address (default: auto-detected primary IP)"
       echo "  --reasoning-effort LEVEL Reasoning effort: off, low, high, xhigh (default: low)"
@@ -87,7 +89,7 @@ splash serve \
   --allowed-host 0.0.0.0 \
   --no-webui \
   --max-context "$MAX_CONTEXT" \
-  --max-memory "$MAX_MEMORY" \
+  --max-memory "${MAX_MEMORY}G" \
   --kv-format int8 \
   --served-model-name "default" \
   --default-reasoning-effort "$REASONING_EFFORT" \
