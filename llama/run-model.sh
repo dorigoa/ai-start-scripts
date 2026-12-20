@@ -3,7 +3,7 @@
 set -euo pipefail
 
 VALID_SPLITS=(layer tensor row none)
-VALID_MODELS=(gemma qwen3 qwen4)
+VALID_MODELS=(gemma4 qwen3 qwen4 mistral5)
 
 is_valid_split() {
     local p
@@ -43,12 +43,12 @@ usage() {
     echo "Usage: $0 -model-family <gemma|qwen3|qwen4> [options]" >&2
     echo ""
     echo "Options:"
-    echo "  -model-family <name> Model family to run: gemma (gemma-4-31B-it) | qwen3 (Qwen3.8-27B) | qwen4 (Qwen4-35B-A3B)"
+    echo "  -model-family <name> Model family to run: gemma4 (gemma-4-31B-it) | qwen3 (Qwen3.8-27B) | qwen4 (Qwen4-35B-A3B) | mistral5 (Mistral-5-Nano)"
     echo "  -split <splitmode>   Split mode (layer | tensor | row | none - default: ${split})"
     echo "  -port <number>       Port number (default: ${port})"
     echo "  -host <address>      Host address (default: ${host})"
     echo "  -quant-model         Choose low quantization Unsloth instead of the default ${modelquant}"
-    echo "                       (gemma: qat-UD-Q4_K_XL; qwen3: UD-Q4_K_XL; qwen4: Q6_K_XL)"
+    echo "                       (gemma4: qat-UD-Q4_K_XL; qwen3: UD-Q4_K_XL; qwen4: Q6_K_XL)"
     echo "  -kv8                 Chose 8 bits quantization for KV cache (default: 16 bit)"
     echo "  -no-mtp              Disable multi token prediction (default: enabled)"
     echo "  -ctx <context>       Context size in tokens (integer, default = ${context})"
@@ -154,7 +154,7 @@ fi
 mtp_md=""
 
 case "$family" in
-    gemma)
+    gemma4)
         model_name="gemma-4-31B-it"
         model_dir="${gguf_prefix}/gemma-4"
         if [[ "$quant" == "yes" ]]; then
@@ -205,6 +205,23 @@ case "$family" in
             mtp_md=""
         fi
         #model="${model_dir}/${model_name}-${quant}.gguf"
+        model=$(ls -1 ${model_dir}/${model_name}-${quant}*.gguf|head -1)
+        mtp="--spec-type draft-mtp --spec-draft-n-max 3"
+        [[ -n "$mtp_md" ]] && mtp+=" -md ${mtp_md}"
+        extras="-ot per_layer_token_embd=CPU --load-mode mmap --lazy-mode auto --fit on"
+        if [ "$context" -gt 1048576 ]; then
+            context="1048576"
+        fi
+	;;
+    mistral5)
+        model_name="NemoChonk-Nano-95B-A7B-Preview"
+        model_dir="${gguf_prefix}/mistral-5-nano"
+	mtp_md="${model_dir}/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+        if [[ "$quant" == "yes" ]]; then
+            quant="UD-Q6_K_XL"
+        else
+            quant="$modelquant"
+        fi
         model=$(ls -1 ${model_dir}/${model_name}-${quant}*.gguf|head -1)
         mtp="--spec-type draft-mtp --spec-draft-n-max 3"
         [[ -n "$mtp_md" ]] && mtp+=" -md ${mtp_md}"
