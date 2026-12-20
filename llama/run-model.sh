@@ -40,7 +40,7 @@ extras=""
 modelquant="UD-Q8_K_XL"
 
 usage() {
-    echo "Usage: $0 -model-family <gemma|qwen3|qwen4> [options]" >&2
+    echo "Usage: $0 -model-family <gemma|qwen3|qwen4|mistral5> [options]" >&2
     echo ""
     echo "Options:"
     echo "  -model-family <name> Model family to run: gemma4 (gemma-4-31B-it) | qwen3 (Qwen3.8-27B) | qwen4 (Qwen4-35B-A3B) | mistral5 (Mistral-5-Nano)"
@@ -48,7 +48,7 @@ usage() {
     echo "  -port <number>       Port number (default: ${port})"
     echo "  -host <address>      Host address (default: ${host})"
     echo "  -quant-model         Choose low quantization Unsloth instead of the default ${modelquant}"
-    echo "                       (gemma4: qat-UD-Q4_K_XL; qwen3: UD-Q4_K_XL; qwen4: Q6_K_XL)"
+    echo "                       (gemma4: qat-UD-Q4_K_XL; qwen3: UD-Q4_K_XL; qwen4: UD-Q6_K_XL; Mistra-5-Nano: UD-Q8_K_XL)"
     echo "  -kv8                 Chose 8 bits quantization for KV cache (default: 16 bit)"
     echo "  -no-mtp              Disable multi token prediction (default: enabled)"
     echo "  -ctx <context>       Context size in tokens (integer, default = ${context})"
@@ -124,12 +124,12 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$family" ]]; then
-    echo "Error: -model-family is required (gemma | qwen3 | qwen4)" >&2
+    echo "Error: -model-family is required (gemma | qwen3 | qwen4 | mistral5)" >&2
     usage
 fi
 
 if ! is_valid_model "$family"; then
-    echo "Error: Invalid model family: $family (expected: gemma | qwen3 | qwen4)" >&2
+    echo "Error: Invalid model family: $family (expected: gemma | qwen3 | qwen4 | mistral5)" >&2
     usage
 fi
 
@@ -218,7 +218,7 @@ case "$family" in
         model_dir="${gguf_prefix}/mistral-5-nano"
 	mtp_md="${model_dir}/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
         if [[ "$quant" == "yes" ]]; then
-            quant="UD-Q6_K_XL"
+            quant="UD-Q4_K_XL"
         else
             quant="$modelquant"
         fi
