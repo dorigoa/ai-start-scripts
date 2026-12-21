@@ -277,6 +277,7 @@ cmd=(
 { printf '%q ' "${cmd[@]}"; printf '\n'; } | tee -a "$log"
 
 if [[ "$dry" == "yes" ]]; then
+    echo "DRY RUN: Exiting..."
     exit 0
 fi
 
