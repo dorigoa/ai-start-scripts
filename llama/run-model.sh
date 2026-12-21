@@ -38,6 +38,7 @@ temp="0.6"
 jinja=""
 extras=""
 modelquant="UD-Q8_K_XL"
+dry="no"
 
 usage() {
     echo "Usage: $0 -model-family <gemma|qwen3|qwen4|mistral5> [options]" >&2
@@ -57,6 +58,7 @@ usage() {
     echo "  -log <file>          Log file for stdout+stderr"
     echo "                       (default: ./llama-server-<timestamp>.log)"
     echo "  -llama-server <path> path to llama-server engine (default: ${llama})"
+    echo "  -dry-run             Just prints the command to be executed and exits"
     echo "                       "
     exit 1
 }
@@ -112,6 +114,10 @@ while [[ $# -gt 0 ]]; do
         -no-mtp)
             no_mtp="yes"
             shift
+            ;;
+        -dry-run)
+            dry="yes"
+            shift;
             ;;
         -help)
             usage
@@ -269,6 +275,10 @@ cmd=(
 )
 
 { printf '%q ' "${cmd[@]}"; printf '\n'; } | tee -a "$log"
+
+if [[ "$dry" == "yes" ]]; then
+    exit 0
+fi
 
 "${cmd[@]}" 2>&1 \
   | grep -v --line-buffered "update_slots: all slots are idle" >>"$log" 2>&1 &
