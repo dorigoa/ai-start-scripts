@@ -253,6 +253,7 @@ set -eu
 # 
 
 cmd=(
+    env
     GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2
     $llama
     --alias $family
