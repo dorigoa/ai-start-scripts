@@ -272,4 +272,4 @@ GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2D
    --metrics \
    -lv 4 \
    $extras \
-   >>"$log" 2>&1 &
+   2>&1 | grep -v --line-bufferred "update_slots: all slots are idle" >>"$log" &
