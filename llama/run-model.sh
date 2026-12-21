@@ -210,14 +210,15 @@ case "$family" in
         model_dir="${gguf_prefix}/mistral-5-nano"
 	    mtp_md="${model_dir}/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
         if [[ "$quant" == "yes" ]]; then
-            quant="UD-Q4_K_XL"
+            quant="MXFP4"
+            mtp_md="${model_dir}/mtp-NemoChonk-Nano-95B-A7B-Preview-${quant}.gguf"
         else
             quant="$modelquant"
         fi
         model=$(ls -1 ${model_dir}/${model_name}-${quant}*.gguf|head -1)
         mtp="--spec-type draft-mtp --spec-draft-n-max 3"
         [[ -n "$mtp_md" ]] && mtp+=" -md ${mtp_md}"
-        extras="-ot per_layer_token_embd=CPU --load-mode mmap --lazy-mode auto --fit on"
+        extras="--load-mode mmap --fit on"
         if [ "$context" -gt 1048576 ]; then
             context="1048576"
         fi
