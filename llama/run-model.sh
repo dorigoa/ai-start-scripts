@@ -143,14 +143,6 @@ if ! : >>"$log"; then
     exit 1
 fi
 
-# ---- Model-specific settings -------------------------------------------------
-# Variables set here:
-#   model_name   display name
-#   model_dir    subdirectory under $gguf_prefix
-#   quant        quantization suffix embedded in the GGUF filename
-#   mtp          speculative decoding flags (empty if -no-mtp)
-#   jinja        chat template file
-
 mtp_md=""
 
 case "$family" in
@@ -216,7 +208,7 @@ case "$family" in
     mistral5)
         model_name="NemoChonk-Nano-95B-A7B-Preview"
         model_dir="${gguf_prefix}/mistral-5-nano"
-	mtp_md="${model_dir}/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+	    mtp_md="${model_dir}/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
         if [[ "$quant" == "yes" ]]; then
             quant="UD-Q4_K_XL"
         else
@@ -253,23 +245,29 @@ set -eu
 # For gemma there is only thinking on/off (without) effort level.
 # 
 
-GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2 \
-   $llama \
-   --alias $family \
-   -dev SYCL0,SYCL1 \
-   -m $model $mtp \
-   -c "$context" \
-   -ngl 999 \
-   --host $host --port "$port" \
-   -fa on \
-   --cache-type-k $kv --cache-type-v $kv \
-   -b 4096 -ub $batch \
-   -np 1 \
-   --jinja \
-   --reasoning on \
-   --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 \
-   -sm ${split} \
-   --metrics \
-   -lv 4 \
-   $extras \
-   2>&1 | grep -v --line-buffered "update_slots: all slots are idle" >>"$log" 2>&1 &
+cmd=(
+    GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2
+    $llama
+    --alias $family
+    -dev SYCL0,SYCL1
+    -m $model $mtp
+    -c "$context"
+    -ngl 999
+    --host $host --port "$port"
+    -fa on
+    --cache-type-k $kv --cache-type-v $kv
+    -b 4096 -ub $batch
+    -np 1
+    --jinja
+    --reasoning on
+    --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
+    -sm ${split}
+    --metrics
+    -lv 4
+    $extras
+    2>&1 | grep -v --line-buffered "update_slots: all slots are idle" >>"$log" 2>&1 &
+)
+
+printf '%q ' "${cmd[@]}"; printf '\n'
+
+"${cmd[@]}"
