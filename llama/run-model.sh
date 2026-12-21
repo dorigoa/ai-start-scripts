@@ -265,9 +265,9 @@ cmd=(
     --metrics
     -lv 4
     $extras
-    2>&1 | grep -v --line-buffered "update_slots: all slots are idle" >>"$log" 2>&1 &
 )
 
-printf '%q ' "${cmd[@]}"; printf '\n'
+{ printf '%q ' "${cmd[@]}"; printf '\n'; } | tee -a "$log"
 
-"${cmd[@]}"
+"${cmd[@]}" 2>&1 \
+  | grep -v --line-buffered "update_slots: all slots are idle" >>"$log" 2>&1 &
