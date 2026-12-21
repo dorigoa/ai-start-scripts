@@ -252,6 +252,29 @@ set -eu
 # For gemma there is only thinking on/off (without) effort level.
 # 
 
+# cmd=(
+#     env
+#     GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2
+#     $llama
+#     --alias $family
+#     -dev SYCL0,SYCL1
+#     -m $model $mtp
+#     -c "$context"
+#     -ngl 999
+#     --host $host --port "$port"
+#     -fa on
+#     --cache-type-k $kv --cache-type-v $kv
+#     -b 4096 -ub $batch
+#     -np 1
+#     --jinja
+#     --reasoning on
+#     --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
+#     -sm ${split}
+#     --metrics
+#     -lv 4
+#     $extras
+# )
+
 cmd=(
     env
     GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2
@@ -260,7 +283,6 @@ cmd=(
     -dev SYCL0,SYCL1
     -m $model $mtp
     -c "$context"
-    -ngl 999
     --host $host --port "$port"
     -fa on
     --cache-type-k $kv --cache-type-v $kv
