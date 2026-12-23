@@ -34,7 +34,13 @@ gguf_prefix="/nvme/gguf"
 kv="f16"
 #vq="f16"
 batch="512"
-temp="0.6"
+# The following 4 samplers
+# are the default for qwen3.8/qwen4
+# For gemma-4 and mistral they must be tuned
+temp="1.0"
+topp="0.95"
+topk="20"
+minp="0"
 jinja=""
 extras=""
 modelquant="UD-Q8_K_XL"
@@ -63,8 +69,6 @@ usage() {
     exit 1
 }
 
-
-
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -model-family)
@@ -83,10 +87,6 @@ while [[ $# -gt 0 ]]; do
             port="$2"
             shift 2
             ;;
-        # -temp)
-        #     temp="$2"
-        #     shift 2
-        #     ;;
         -quant-model)
             quant="yes"
             shift 1
@@ -155,6 +155,7 @@ case "$family" in
     gemma4)
         model_name="gemma-4-31B-it"
         model_dir="${gguf_prefix}/gemma-4"
+		topk="64"
         if [[ "$quant" == "yes" ]]; then
             quant="qat-UD-Q4_K_XL"
             mtp_md="${model_dir}/mtp-gemma-4-31B-it-Q4_0.gguf"
@@ -212,6 +213,9 @@ case "$family" in
         fi
 	;;
     mistral5)
+		topp="1.0"
+		topk="0"
+		minp="0.005"
         model_name="NemoChonk-Nano-95B-A7B-Preview"
         model_dir="${gguf_prefix}/mistral-5-nano"
 	    mtp_md="${model_dir}/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
@@ -246,35 +250,6 @@ set +eu
 source /opt/intel/oneapi/setvars.sh --force
 set -eu
 
-#
-# We hard coded sampling parameter temp/min-p/top-p/top-k to the value
-# reccomended by Alibaba for thinking enabled
-# For gemma there is only thinking on/off (without) effort level.
-# 
-
-# cmd=(
-#     env
-#     GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2
-#     $llama
-#     --alias $family
-#     -dev SYCL0,SYCL1
-#     -m $model $mtp
-#     -c "$context"
-#     -ngl 999
-#     --host $host --port "$port"
-#     -fa on
-#     --cache-type-k $kv --cache-type-v $kv
-#     -b 4096 -ub $batch
-#     -np 1
-#     --jinja
-#     --reasoning on
-#     --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
-#     -sm ${split}
-#     --metrics
-#     -lv 4
-#     $extras
-# )
-
 cmd=(
     env
     GGML_SYCL_XMX_GATHER_TYPES=0 ONEAPI_DEVICE_SELECTOR=level_zero:* GGML_SYCL_DEV2DEV_MEMCPY=2
@@ -290,7 +265,7 @@ cmd=(
     -np 1
     --jinja
     --reasoning on
-    --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
+    --temp $temp --top-p $topp --top-k $topk --min-p $minp --repeat-penalty 1.0
     -sm ${split}
     --metrics
     -lv 4
